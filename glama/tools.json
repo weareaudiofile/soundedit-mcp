@@ -1,8 +1,8 @@
 {
-  "_about": "SoundEdit's tool definitions, as SoundEdit 1.3.2's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
+  "_about": "SoundEdit's tool definitions, as SoundEdit 1.4.0's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
   "server": {
     "name": "SoundEdit",
-    "version": "1.3.2"
+    "version": "1.4.0"
   },
   "instructions": "SoundEdit is a sample editor the person is watching and listening to while you work; it also runs headless, with no window. Times are in seconds unless an argument names another unit. Every position read back also gives its frame at the document's sample rate, named with it: frames are zero-based, one frame across all channels, and a range's end is exclusive (a..<b holds frames a through b − 1). For an exact selection use start_frame/end_frame; a reply gives what changed in frames. Every edit lands in the file's History and can be undone (edit · edit.undo); nothing is written over the person's file. Read the state first; select a range before a range edit. The Library tools (library_*, recipe_*, deliver_*) work on a folder of sounds: open it, query it with the Library's filter words, stage a recipe and preview a row before anything is made; override a row that is wrong; then run it. A card's \"unsure\" marks a guess SoundEdit could not confirm by ear: keep it out of names, tags and INFO, tell the person which sounds it could not identify, and give their answer to library_teach. A tool that writes files goes ahead and shows in SoundEdit's band, or waits for the person's Return there if they asked SoundEdit to wait. Headless calls require prior folder access and write permission; they refuse instead of opening a panel.",
   "tools": [
@@ -31,7 +31,7 @@
         "readOnlyHint": false,
         "title": "Select"
       },
-      "description": "Select using start/end in seconds, start_frame/end_frame for exact sample frames, or all for the whole file. Use only one form. The end is exclusive; leaving it out places a caret. Frame coordinates use the document's sample rate, one frame across all channels. The reply reports the actual frame bounds. Range edits act on this selection.",
+      "description": "Select using start/end in seconds, start_frame/end_frame for exact sample frames, or all for the whole file. Use only one form. The end is exclusive; leaving it out places a caret. Frame coordinates use the document's sample rate, one frame across all channels. The reply reports the actual frame bounds. Range edits act on this selection. low_hz and high_hz add a frequency band: an edit that keeps the length acts inside it alone; one that changes the length acts on every frequency.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -49,6 +49,16 @@
             "maximum": 9007199254740991,
             "minimum": 0,
             "type": "integer"
+          },
+          "high_hz": {
+            "description": "the band's high edge, Hz; leave both out for every frequency",
+            "minimum": 0,
+            "type": "number"
+          },
+          "low_hz": {
+            "description": "a frequency band's low edge, Hz: with high_hz, an edit that keeps the length acts inside the band alone (Delete silences it there)",
+            "minimum": 0,
+            "type": "number"
           },
           "start": {
             "description": "seconds from the start",
@@ -232,7 +242,7 @@
         "readOnlyHint": false,
         "title": "Process"
       },
-      "description": "Process commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ndsp.gain — Gain (value: Gain dB, -24 to 24, default 0)\ndsp.normalizePeak — Normalize Peak (value: Peak dBFS, -24 to 0, default -1)\ndsp.normalizeLUFS — Normalize Loudness (value: Target LUFS, -36 to -6, default -14)\ndsp.fadeInLinear — Fade In (Linear)\ndsp.fadeInLog — Fade In (Log)\ndsp.fadeInS — Fade In (S-Curve)\ndsp.fadeInEqualPower — Fade In (Equal Power)\ndsp.fadeOutLinear — Fade Out (Linear)\ndsp.fadeOutLog — Fade Out (Log)\ndsp.fadeOutS — Fade Out (S-Curve)\ndsp.fadeOutEqualPower — Fade Out (Equal Power)\ndsp.dcOffset — Remove DC Offset\ndsp.invertPhase — Invert Phase\ndsp.reverse — Reverse\ndsp.silence — Silence\ndsp.repairSelection — Repair Selection\ndsp.declick — Declick (value: Sensitivity, 1 to 10, default 5)\ndsp.stretch — Stretch (value: Length %, 25 to 400, default 100)\ndsp.stretchToBPM — Stretch to BPM (value: Tempo BPM, 30 to 400, default 120)\ndsp.stretchToLength — Stretch to Length (value: Length s, 0.0010000000474974513 to 86400, default 60)\ndsp.pitchShift — Pitch Shift (value: Pitch st, -24 to 24, default 0)\ndsp.commitWarp — Commit at Library Tempo\ndsp.pitchFormants — Pitch: Preserve Formants\ndsp.bakeInPlace — Bake in Place\ndsp.swapChannels — Swap Left and Right\ndsp.monoMix — Convert to Mono (Mix)\ndsp.monoLeft — Convert to Mono (Left)\ndsp.monoRight — Convert to Mono (Right)\ndsp.moveChannelsUp — Move Channels Up\ndsp.moveChannelsDown — Move Channels Down\ndsp.removeChannels — Remove Channels\ndsp.duplicateChannels — Duplicate Channels\ndsp.addChannel — Add Channel\ndsp.channelLayout — Channel Layout (value: Layout, 0 to 2, default 1)\ndsp.normalizeRMS — Normalize RMS (value: RMS dBFS, -40 to 0, default -18)\ndsp.balance — Balance (value: Balance L−R, -100 to 100, default 0)\ndsp.midSideEncode — Mid/Side Encode\ndsp.midSideDecode — Mid/Side Decode\ndsp.monoToStereo — Convert to Stereo\ndsp.restampRate — Re-stamp Sample Rate (value: Rate Hz, 1000 to 768000, default 48000)",
+      "description": "Process commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ndsp.gain — Gain (value: Gain dB, -24 to 24, default 0)\ndsp.normalizePeak — Normalize Peak (value: Peak dBFS, -24 to 0, default -1)\ndsp.normalizeLUFS — Normalize Loudness (value: Target LUFS, -36 to -6, default -14)\ndsp.fadeInLinear — Fade In (Linear)\ndsp.fadeInLog — Fade In (Log)\ndsp.fadeInS — Fade In (S-Curve)\ndsp.fadeInEqualPower — Fade In (Equal Power)\ndsp.fadeOutLinear — Fade Out (Linear)\ndsp.fadeOutLog — Fade Out (Log)\ndsp.fadeOutS — Fade Out (S-Curve)\ndsp.fadeOutEqualPower — Fade Out (Equal Power)\ndsp.dcOffset — Remove DC Offset\ndsp.invertPhase — Invert Phase\ndsp.reverse — Reverse\ndsp.silence — Silence\ndsp.repairSelection — Repair Selection\nselect.spectralReplaceOriginal — Spectral Replace · Original\nselect.spectralReplaceRepaired — Spectral Replace · Repaired\nselect.spectralReplaceDifference — Spectral Replace · Difference\nselect.spectralReplacePreviewStrength — Spectral Replace · Preview at Strength (value: Strength %, 1 to 100, default 100)\ndsp.spectralReplace — Spectral Replace (value: Strength %, 1 to 100, default 100)\ndsp.declick — Declick (value: Sensitivity, 1 to 10, default 5)\ndsp.stretch — Stretch (value: Length %, 25 to 400, default 100)\ndsp.stretchToBPM — Stretch to BPM (value: Tempo BPM, 30 to 400, default 120)\ndsp.stretchToLength — Stretch to Length (value: Length s, 0.0010000000474974513 to 86400, default 60)\ndsp.pitchShift — Pitch Shift (value: Pitch st, -24 to 24, default 0)\ndsp.commitWarp — Commit at Library Tempo\ndsp.pitchFormants — Pitch: Preserve Formants\ndsp.stretchKeepsPitch — Stretch: Keep Pitch\ndsp.bakeInPlace — Bake in Place\ndsp.swapChannels — Swap Left and Right\ndsp.monoMix — Convert to Mono (Mix)\ndsp.monoLeft — Convert to Mono (Left)\ndsp.monoRight — Convert to Mono (Right)\ndsp.moveChannelsUp — Move Channels Up\ndsp.moveChannelsDown — Move Channels Down\ndsp.removeChannels — Remove Channels\ndsp.duplicateChannels — Duplicate Channels\ndsp.addChannel — Add Channel\ndsp.channelLayout — Channel Layout (value: Layout, 0 to 2, default 1)\ndsp.normalizeRMS — Normalize RMS (value: RMS dBFS, -40 to 0, default -18)\ndsp.balance — Balance (value: Balance L−R, -100 to 100, default 0)\ndsp.midSideEncode — Mid/Side Encode\ndsp.midSideDecode — Mid/Side Decode\ndsp.monoToStereo — Convert to Stereo\ndsp.restampRate — Re-stamp Sample Rate (value: Rate Hz, 1000 to 768000, default 48000)",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -255,6 +265,11 @@
               "dsp.reverse",
               "dsp.silence",
               "dsp.repairSelection",
+              "select.spectralReplaceOriginal",
+              "select.spectralReplaceRepaired",
+              "select.spectralReplaceDifference",
+              "select.spectralReplacePreviewStrength",
+              "dsp.spectralReplace",
               "dsp.declick",
               "dsp.stretch",
               "dsp.stretchToBPM",
@@ -262,6 +277,7 @@
               "dsp.pitchShift",
               "dsp.commitWarp",
               "dsp.pitchFormants",
+              "dsp.stretchKeepsPitch",
               "dsp.bakeInPlace",
               "dsp.swapChannels",
               "dsp.monoMix",
@@ -341,7 +357,7 @@
         "readOnlyHint": false,
         "title": "Knobs"
       },
-      "description": "Knobs commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nvoice.set — Set Sound\nslots.tweak — Set Plug-in\nslots.params — Set Plug-in\nslots.state — Set Plug-in",
+      "description": "Knobs commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nvoice.set — Set Sound\nloop.set — Set Loop\nslots.tweak — Set Plug-in\nslots.params — Set Plug-in\nslots.state — Set Plug-in",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -349,6 +365,7 @@
             "description": "the command's id",
             "enum": [
               "voice.set",
+              "loop.set",
               "slots.tweak",
               "slots.params",
               "slots.state"
@@ -376,7 +393,7 @@
         "readOnlyHint": false,
         "title": "Playback"
       },
-      "description": "Playback commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ntransport.playStop — Play/Stop\ntransport.continue — Continue\ntransport.stop — Stop\ntransport.loopSelection — Loop Selection\ntransport.selectLoopRange — Select Loop Range\ntransport.toggleLoop — Toggle Loop\ntransport.lockLoop — Lock Loop\ntransport.cycleLoopDirection — Cycle Loop Direction\ntransport.loopForward — Loop Direction: Forward\ntransport.loopReverse — Loop Direction: Reverse\ntransport.loopPingPong — Loop Direction: Ping-Pong\ntransport.setLoopDirection — Set Loop Direction (value: Direction, 0 to 2, default 0)\nfilter.keyTracking — Filter Key Tracking\nmonitor.ambisonicHeadphones — Decode Ambisonics for Headphones\ntransport.goToStart — Go to Start\ntransport.goToEnd — Go to End\npiano.octaveDown — Octave Down\npiano.octaveUp — Octave Up\ntransport.goToSelectionStart — Go to Selection Start\ntransport.goToSelectionEnd — Go to Selection End\ntransport.goToPeak — Go to Peak",
+      "description": "Playback commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ntransport.playStop — Play/Stop\ntransport.continue — Continue\ntransport.stop — Stop\ntransport.loopSelection — Loop Selection\ntransport.selectLoopRange — Select Loop Range\ntransport.toggleLoop — Toggle Loop\ntransport.removeLoop — Remove Loop\ntransport.lockLoop — Lock Loop\ntransport.cycleLoopDirection — Cycle Loop Direction\ntransport.loopForward — Loop Direction: Forward\ntransport.loopReverse — Loop Direction: Reverse\ntransport.loopPingPong — Loop Direction: Ping-Pong\ntransport.setLoopDirection — Set Loop Direction (value: Direction, 0 to 2, default 0)\nfilter.keyTracking — Filter Key Tracking\nmonitor.ambisonicHeadphones — Decode Ambisonics for Headphones\ntransport.goToStart — Go to Start\ntransport.goToEnd — Go to End\npiano.octaveDown — Octave Down\npiano.octaveUp — Octave Up\ntransport.goToSelectionStart — Go to Selection Start\ntransport.goToSelectionEnd — Go to Selection End\ntransport.goToPeak — Go to Peak",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -389,6 +406,7 @@
               "transport.loopSelection",
               "transport.selectLoopRange",
               "transport.toggleLoop",
+              "transport.removeLoop",
               "transport.lockLoop",
               "transport.cycleLoopDirection",
               "transport.loopForward",
@@ -428,7 +446,7 @@
         "readOnlyHint": false,
         "title": "View"
       },
-      "description": "View commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nview.normal — Normal View\nview.follow — Follow Playhead\nview.centreLock — Center-Lock\nview.zoomIn — Zoom In\nview.zoomOut — Zoom Out\nview.zoomToSelection — Zoom to Selection\nview.zoomToFit — Show Whole File\nview.zoomVerticalIn — Vertical Zoom In\nview.zoomVerticalOut — Vertical Zoom Out\nmeters.resetPeaks — Reset Peak Holds\nview.cyclePanel — Cycle Analysis Panel\nview.stereoLanes — Channel Lanes\nview.channelKeys — Channel Keys\nview.channelMeters — Channel Meters\nview.knobStrip — Knob Strip\nview.statistics — File Statistics\nknobs.t1 — Knobs: Sample\nknobs.t2 — Knobs: Loop\nknobs.t3 — Knobs: EQ\nknobs.t4 — Knobs: Envelopes & Filter\nknobs.t5 — Knobs: Macros\nview.slotsPanel — Slots Panel",
+      "description": "View commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nview.normal — Normal View\nview.follow — Follow Playhead\nview.centreLock — Center-Lock\nview.zoomIn — Zoom In\nview.zoomOut — Zoom Out\nview.zoomToSelection — Zoom to Selection\nview.zoomToFit — Show Whole File\nview.zoomToBand — Zoom to Band\nview.restoreBandView — Restore Previous View\nview.zoomVerticalIn — Vertical Zoom In\nview.zoomVerticalOut — Vertical Zoom Out\nmeters.resetPeaks — Reset Peak Holds\nview.cyclePanel — Cycle Analysis Panel\nview.stereoLanes — Channel Lanes\nview.channelKeys — Channel Keys\nview.channelMeters — Channel Meters\nview.knobStrip — Knob Strip\nview.statistics — File Statistics\nview.laneWave — Waveform\nview.laneSplit — Waveform & Spectrogram\nview.laneSpectrogram — Spectrogram\nview.cycleLaneView — Cycle Lane View\nview.spectrogramLog — Spectrogram Scale: Log\nview.spectrogramLinear — Spectrogram Scale: Linear\nview.spectrogramMel — Spectrogram Scale: Mel\nview.spectrogramFilePeak — Spectrogram Reference: File Peak\nview.spectrogramFullScale — Spectrogram Reference: 0 dBFS\nview.spectrogramContrast — High Contrast Spectrogram\nview.spectrogramRange — Spectrogram Range (value: Range dB, 30 to 120, default 60)\nview.spectrogramResolutionAuto — Spectrogram Resolution: Auto\nview.spectrogramResolution512 — Spectrogram Resolution: 512\nview.spectrogramResolution1024 — Spectrogram Resolution: 1024\nview.spectrogramResolution2048 — Spectrogram Resolution: 2048\nview.spectrogramResolution4096 — Spectrogram Resolution: 4096\nview.spectrogramResolution8192 — Spectrogram Resolution: 8192\nview.spectrogramResolution16384 — Spectrogram Resolution: 16384\nselect.frequencyBand — Frequency Band (value: Band Hz, 1 to 96000, default 1000)\nselect.bandAtPartial — Band at Strongest Partial\nselect.bandWider — Wider Band\nselect.bandNarrower — Narrower Band\nselect.listenToBand — Listen to Band\nselect.clearBand — Clear Band\nselect.bandLowDown — Lower Low Edge\nselect.bandLowUp — Raise Low Edge\nselect.bandHighDown — Lower High Edge\nselect.bandHighUp — Raise High Edge\nselect.spectralRectangle — Rectangle Selection\nselect.spectralBrush — Brush Selection\nselect.spectralFollowTone — Follow Tone Brush\nselect.spectralLasso — Lasso Selection\nselect.spectralHarmonics — Harmonics Selection\nselect.spectralReplace — Start New Spectral Selection\nselect.spectralAdd — Add to Spectral Selection\nselect.spectralSubtract — Subtract from Spectral Selection\nselect.spectralBrushRadius — Brush Radius (value: Brush Radius Hz, 1 to 4000, default 55)\nselect.spectralHarmonicRadius — Harmonic Radius (value: Harmonic Radius Hz, 1 to 500, default 4)\nselect.spectralPartialCount — Harmonic Count (value: Harmonic Count partials, 1 to 64, default 5)\nknobs.t1 — Knobs: Sample\nknobs.t2 — Knobs: Loop\nknobs.t3 — Knobs: EQ\nknobs.t4 — Knobs: Envelopes & Filter\nknobs.t5 — Knobs: Macros\nview.slotsPanel — Slots Panel",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -442,6 +460,8 @@
               "view.zoomOut",
               "view.zoomToSelection",
               "view.zoomToFit",
+              "view.zoomToBand",
+              "view.restoreBandView",
               "view.zoomVerticalIn",
               "view.zoomVerticalOut",
               "meters.resetPeaks",
@@ -451,6 +471,45 @@
               "view.channelMeters",
               "view.knobStrip",
               "view.statistics",
+              "view.laneWave",
+              "view.laneSplit",
+              "view.laneSpectrogram",
+              "view.cycleLaneView",
+              "view.spectrogramLog",
+              "view.spectrogramLinear",
+              "view.spectrogramMel",
+              "view.spectrogramFilePeak",
+              "view.spectrogramFullScale",
+              "view.spectrogramContrast",
+              "view.spectrogramRange",
+              "view.spectrogramResolutionAuto",
+              "view.spectrogramResolution512",
+              "view.spectrogramResolution1024",
+              "view.spectrogramResolution2048",
+              "view.spectrogramResolution4096",
+              "view.spectrogramResolution8192",
+              "view.spectrogramResolution16384",
+              "select.frequencyBand",
+              "select.bandAtPartial",
+              "select.bandWider",
+              "select.bandNarrower",
+              "select.listenToBand",
+              "select.clearBand",
+              "select.bandLowDown",
+              "select.bandLowUp",
+              "select.bandHighDown",
+              "select.bandHighUp",
+              "select.spectralRectangle",
+              "select.spectralBrush",
+              "select.spectralFollowTone",
+              "select.spectralLasso",
+              "select.spectralHarmonics",
+              "select.spectralReplace",
+              "select.spectralAdd",
+              "select.spectralSubtract",
+              "select.spectralBrushRadius",
+              "select.spectralHarmonicRadius",
+              "select.spectralPartialCount",
               "knobs.t1",
               "knobs.t2",
               "knobs.t3",
@@ -517,7 +576,7 @@
         "readOnlyHint": false,
         "title": "Slices"
       },
-      "description": "Slices commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nslices.chop — Chop into Slices\nslices.chopGrid — Chop to Beat Grid\nslices.join — Join Slice\nslices.next — Next Slice\nslices.previous — Previous Slice\nslices.toggleLinked — Toggle Link Slices\nslices.clear — Clear Slices\nslices.playMode — Toggle Slice Play Mode\nslices.chopLevel — Chop at Level (value: Threshold dBFS, -80 to 0, default -40)",
+      "description": "Slices commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\nslices.chop — Chop into Slices\nslices.chopGrid — Chop to Beat Grid\nslices.chopMarkers — Chop at Markers\nslices.join — Join Slice\nslices.next — Next Slice\nslices.previous — Previous Slice\nslices.toggleLinked — Toggle Link Slices\nslices.clear — Clear Slices\nslices.playMode — Toggle Slice Play Mode\nslices.chopLevel — Chop at Level (value: Threshold dBFS, -80 to 0, default -40)",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -526,6 +585,7 @@
             "enum": [
               "slices.chop",
               "slices.chopGrid",
+              "slices.chopMarkers",
               "slices.join",
               "slices.next",
               "slices.previous",
@@ -596,7 +656,7 @@
         "readOnlyHint": false,
         "title": "Ingredients"
       },
-      "description": "Ingredients commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ningredient.newFromSelection — Ingredient: New from Selection\ningredient.appendSelection — Ingredient: Append Selection\ningredient.crossfadePrevious — Ingredient: Crossfade With Previous (value: Crossfade s, 0 to 60, default 0.5)\ningredient.split — Ingredient: Split\ningredient.splitAtMarkersSlices — Ingredient: Split at Markers and Slices\ningredient.swapPrevious — Ingredient: Swap With Previous\ningredient.swapNext — Ingredient: Swap With Next\ningredient.removeCloseGap — Ingredient: Remove and Close Gap\ningredient.trimToSelection — Ingredient: Trim to Selection\ningredient.next — Ingredient: Next\ningredient.previous — Ingredient: Previous\ningredient.toLitChannels — Ingredient: To Lit Channels\ningredient.mute — Ingredient: Mute/Unmute\ningredient.solo — Ingredient: Solo/Unsolo\ningredient.remove — Ingredient: Remove\ningredient.clear — Ingredient: Clear All\ningredient.fadesLinear — Ingredient: Fades Linear\ningredient.fadesLogarithmic — Ingredient: Fades Logarithmic\ningredient.fadesSCurve — Ingredient: Fades S-Curve\ningredient.fadesEqualPower — Ingredient: Fades Equal Power\ningredient.reduce — Ingredient: Reduce\ningredient.nudgeEarlier — Ingredient: Nudge Earlier\ningredient.nudgeLater — Ingredient: Nudge Later\ningredient.snapPrevious — Ingredient: To Previous Snap Target\ningredient.snapNext — Ingredient: To Next Snap Target\ningredient.placeAt — Ingredient: Place At (value: Position s, 0 to 36000, default 0)\ningredient.position — Ingredient: Position (value: Position %, 0 to 100, default 0)\ningredient.gain — Ingredient: Gain (value: Gain dB, -60 to 12, default 0)\ningredient.fadeIn — Ingredient: Fade In (value: Fade In s, 0 to 600, default 0)\ningredient.fadeOut — Ingredient: Fade Out (value: Fade Out s, 0 to 600, default 0)",
+      "description": "Ingredients commands on the open file, as the person's own: each lands in History and undoes with edit.undo.\ningredient.newFromSelection — Ingredient: New from Selection\ningredient.appendSelection — Ingredient: Append Selection\ningredient.crossfadePrevious — Ingredient: Crossfade With Previous (value: Crossfade s, 0 to 60, default 0.5)\ningredient.crossfadePreviousBeats — Ingredient: Crossfade With Previous in Beats (value: Crossfade beats, 0 to 32, default 4)\ningredient.split — Ingredient: Split\ningredient.splitAtMarkersSlices — Ingredient: Split at Markers and Slices\ningredient.swapPrevious — Ingredient: Swap With Previous\ningredient.swapNext — Ingredient: Swap With Next\ningredient.removeCloseGap — Ingredient: Remove and Close Gap\ningredient.trimToSelection — Ingredient: Trim to Selection\ningredient.next — Ingredient: Next\ningredient.previous — Ingredient: Previous\ningredient.toLitChannels — Ingredient: To Lit Channels\ningredient.mute — Ingredient: Mute/Unmute\ningredient.solo — Ingredient: Solo/Unsolo\ningredient.remove — Ingredient: Remove\ningredient.clear — Ingredient: Clear All\ningredient.fadesLinear — Ingredient: Fades Linear\ningredient.fadesLogarithmic — Ingredient: Fades Logarithmic\ningredient.fadesSCurve — Ingredient: Fades S-Curve\ningredient.fadesEqualPower — Ingredient: Fades Equal Power\ningredient.reduce — Ingredient: Reduce\ningredient.nudgeEarlier — Ingredient: Nudge Earlier\ningredient.nudgeLater — Ingredient: Nudge Later\ningredient.snapPrevious — Ingredient: To Previous Snap Target\ningredient.snapNext — Ingredient: To Next Snap Target\ningredient.placeAt — Ingredient: Place At (value: Position s, 0 to 36000, default 0)\ningredient.position — Ingredient: Position (value: Position %, 0 to 100, default 0)\ningredient.gain — Ingredient: Gain (value: Gain dB, -60 to 12, default 0)\ningredient.fadeIn — Ingredient: Fade In (value: Fade In s, 0 to 600, default 0)\ningredient.fadeOut — Ingredient: Fade Out (value: Fade Out s, 0 to 600, default 0)",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -606,6 +666,7 @@
               "ingredient.newFromSelection",
               "ingredient.appendSelection",
               "ingredient.crossfadePrevious",
+              "ingredient.crossfadePreviousBeats",
               "ingredient.split",
               "ingredient.splitAtMarkersSlices",
               "ingredient.swapPrevious",
@@ -906,7 +967,7 @@
             "type": "string"
           },
           "recipe": {
-            "description": "a recipe by name: a starter (Clean one-shots), one of the person's Recipes, or the factory set's (Trim and fade one-shots, Pack master, Spoken word to -16 LUFS, Stereo that is really mono to mono, One-shots for the EP, Kit for the OP-XY, Kit for the OP-1 field, Chop to slices, Field recordings to one-shots, Loops to a tempo, Null test against a reference, Mix into one file, Append into one file)",
+            "description": "a recipe by name: a starter (Clean one-shots), one of the person's Recipes, or the factory set's (Trim and fade one-shots, Pack master, Spoken word to -16 LUFS, Stereo that is really mono to mono, One-shots for the EP, Kit for the OP-XY, Kit for the OP-1 field, Chop to slices, Field recordings to one-shots, Loops to a tempo, Null test against a reference, Mix into one file, Append into one file, 7.1 → 5.1 · Standard Lo/Ro, 5.1 → Stereo · Dolby Lo/Ro)",
             "type": "string"
           },
           "rows": {
@@ -1274,7 +1335,7 @@
             "type": "boolean"
           },
           "rows": {
-            "description": "the rows it acts on; leave out for the rows selected now",
+            "description": "the rows it acts on; leave out for the rows selected now. A row a filter hides is shown again: the filter is cleared",
             "items": {
               "description": "a row's name, path or #id",
               "type": "string"
@@ -1296,7 +1357,7 @@
         "readOnlyHint": false,
         "title": "Library"
       },
-      "description": "The Library window's verbs, as the person's own, on the rows given (or selected): split a session, keep takes, stage clean one-shots, mix or append, hide copies, a row's tempo ×2 or ÷2, the audition's switches, the Library tempo and key, and undo. The reply is the band's line after it.\nlibrary.split — Split Session\nlibrary.star — Make This the One\nlibrary.keep — Keep Take\nlibrary.layers — Layers\nlibrary.robins — Robins\nlibrary.like — Sounds Like This\nlibrary.stage — Stage Clean One-Shots\nlibrary.mix — Mix Into One File\nlibrary.append — Append Into One File\nlibrary.removeFromList — Remove from List\nlibrary.moveUp — Move Up in Group\nlibrary.moveDown — Move Down in Group\nlibrary.hideCopies — Hide Copies\nlibrary.trashCopies — Move Copies to Trash\nlibrary.tempoDouble — Tempo ×2\nlibrary.tempoHalve — Tempo ÷2\nlibrary.showDuplicates — Show Duplicates\nlibrary.hearStaged — Hear Staged Result\nlibrary.flip — Flip Source and Result\nlibrary.clearStage — Clear Stage\nlibrary.editStaged — Edit Staged Recipe…\nlibrary.stepsBeside — Show Steps Beside the Rows\nlibrary.keepInHistory — Keep in History\nlibrary.stopRun — Stop Run\nlibrary.autoplay — Audition Autoplay\nlibrary.continue — Audition Continue\nlibrary.repeat — Audition Repeat\nlibrary.reverse — Audition Reverse\nlibrary.marker — Audition from Marker\nlibrary.lock — Audition Tempo Lock\nlibrary.keySync — Audition Key Sync\nlibrary.keyUp — Library Key Up\nlibrary.keyDown — Library Key Down\nlibrary.tempoUp — Library Tempo Up\nlibrary.tempoDown — Library Tempo Down\nlibrary.libraryTempoDouble — Library Tempo ×2\nlibrary.libraryTempoHalve — Library Tempo ÷2\nlibrary.tempoFromSelection — Library Tempo from Selection\nlibrary.level — Audition Level Match\nlibrary.keys — Audition Keys\nlibrary.keyFolder — Folder's Key\nlibrary.tempoFolder — Folder's Tempo\nlibrary.tempoTyped — Typed Tempo\nlibrary.tempoClock — Library Tempo from MIDI Clock\nlibrary.includeSubfolders — Include Subfolders\nlibrary.addFolder — Add Folder to List…\nlibrary.removeFolder — Remove Folder from List\nlibrary.folderColumns — Show Folder Columns\nlibrary.columnSort — Back to Column Sort\nlibrary.returnRemoved — Return Removed Files to List\nlibrary.play — Play\nlibrary.nextSound — Next Sound\nlibrary.previousSound — Previous Sound\nlibrary.nextKind — Next Kind\nlibrary.previousKind — Previous Kind\nlibrary.openInEditor — Open in Editor\nlibrary.copyAsText — Copy as Text\nlibrary.addToGroup — Add to Group…\nlibrary.removeFromGroup — Remove from Group\nlibrary.smartGroup — Save Filter as Smart Group…\nlibrary.renameFiles — Rename Files…\nlibrary.previousLoop — Previous Multisample Loop\nlibrary.nextLoop — Next Multisample Loop\nlibrary.lockLoop — Lock Multisample Loop\nlibrary.closeMultisample — Close Multisample\nlibrary.undo — Undo (the Library's last change)\nlibrary.redo — Redo",
+      "description": "The Library window's verbs, as the person's own, on the rows given (or selected): split a session, keep takes, stage clean one-shots, mix or append, hide copies, a row's tempo ×2 or ÷2, the audition's switches, the Library tempo and key, and undo. The reply is the band's line after it.\nlibrary.split — Split Session\nlibrary.star — Make This the One\nlibrary.keep — Keep Take\nlibrary.layers — Layers\nlibrary.robins — Robins\nlibrary.like — Sounds Like This\nlibrary.stage — Stage Clean One-Shots\nlibrary.mix — Mix Into One File\nlibrary.append — Append Into One File\nlibrary.removeFromList — Remove from List\nlibrary.moveUp — Move Up in Group\nlibrary.moveDown — Move Down in Group\nlibrary.hideCopies — Hide Copies\nlibrary.trashCopies — Move Copies to Trash\nlibrary.tempoDouble — Tempo ×2\nlibrary.tempoHalve — Tempo ÷2\nlibrary.showDuplicates — Show Duplicates\nlibrary.hearStaged — Hear Staged Result\nlibrary.flip — Flip Source and Result\nlibrary.clearStage — Clear Stage\nlibrary.editStaged — Edit Staged Recipe…\nlibrary.stepsBeside — Show Steps Beside the Rows\nlibrary.keepInHistory — Keep in History\nlibrary.stopRun — Stop Run\nlibrary.autoplay — Audition Autoplay\nlibrary.continue — Audition Continue\nlibrary.repeat — Audition Repeat\nlibrary.reverse — Audition Reverse\nlibrary.marker — Audition from Marker\nlibrary.lock — Audition Tempo Lock\nlibrary.keySync — Audition Key Sync\nlibrary.keyUp — Library Key Up\nlibrary.keyDown — Library Key Down\nlibrary.tempoUp — Library Tempo Up\nlibrary.tempoDown — Library Tempo Down\nlibrary.libraryTempoDouble — Library Tempo ×2\nlibrary.libraryTempoHalve — Library Tempo ÷2\nlibrary.tempoFromSelection — Library Tempo from Selection\nlibrary.level — Audition Level Match\nlibrary.keys — Audition Keys\nlibrary.revert — Revert Selection\nlibrary.keyFolder — Folder's Key\nlibrary.tempoFolder — Folder's Tempo\nlibrary.tempoTyped — Typed Tempo\nlibrary.tempoClock — Library Tempo from MIDI Clock\nlibrary.includeSubfolders — Include Subfolders\nlibrary.addFolder — Add Folder to List…\nlibrary.removeFolder — Remove Folder from List\nlibrary.folderColumns — Show Folder Columns\nlibrary.columnSort — Back to Column Sort\nlibrary.returnRemoved — Return Removed Files to List\nlibrary.play — Play\nlibrary.nextSound — Next Sound\nlibrary.previousSound — Previous Sound\nlibrary.nextKind — Next Kind\nlibrary.previousKind — Previous Kind\nlibrary.openInEditor — Open in Editor\nlibrary.copyAsText — Copy as Text\nlibrary.addToGroup — Add to Group…\nlibrary.removeFromGroup — Remove from Group\nlibrary.smartGroup — Save Filter as Smart Group…\nlibrary.renameFiles — Rename Files…\nlibrary.previousLoop — Previous Multisample Loop\nlibrary.nextLoop — Next Multisample Loop\nlibrary.lockLoop — Lock Multisample Loop\nlibrary.closeMultisample — Close Multisample\nlibrary.favorite — Favorite\nlibrary.midiThroughSound — Play MIDI Through This Sound\nlibrary.midiThroughVoice — Play MIDI Through SoundEdit's Voice\nlibrary.undo — Undo (the Library's last change)\nlibrary.redo — Redo",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1343,6 +1404,7 @@
               "library.tempoFromSelection",
               "library.level",
               "library.keys",
+              "library.revert",
               "library.keyFolder",
               "library.tempoFolder",
               "library.tempoTyped",
@@ -1368,13 +1430,16 @@
               "library.nextLoop",
               "library.lockLoop",
               "library.closeMultisample",
+              "library.favorite",
+              "library.midiThroughSound",
+              "library.midiThroughVoice",
               "library.undo",
               "library.redo"
             ],
             "type": "string"
           },
           "rows": {
-            "description": "the rows it acts on; leave out for the rows selected now",
+            "description": "the rows it acts on; leave out for the rows selected now. A row a filter hides is shown again: the filter is cleared",
             "items": {
               "description": "a row's name, path or #id",
               "type": "string"
@@ -1417,7 +1482,7 @@
             "type": "boolean"
           },
           "rows": {
-            "description": "the rows it acts on; leave out for the rows selected now",
+            "description": "the rows it acts on; leave out for the rows selected now. A row a filter hides is shown again: the filter is cleared",
             "items": {
               "description": "a row's name, path or #id",
               "type": "string"
@@ -1449,7 +1514,7 @@
         "readOnlyHint": false,
         "title": "Set INFO"
       },
-      "description": "Set INFO's fields on the rows given (or selected), as the person types them: tempo (98, 8 beats, 2 bars, x2, none), key (Am), root (C3), low, high, velocity, loop, meter, title, artist, comment, copyright, date, finder (Finder's tags). Kept with each sound; library_command `write` puts them into the files. Undoes with library.undo. A class is the person's to correct: library_teach. A key on a row whose card is unsure of it is the person's to give (person_said).",
+      "description": "Set INFO's fields on the rows given (or selected), as the person types them: tempo (98, 8 beats, 2 bars, x2, none), key (Am), root (C3), low, high, velocity, loop, meter, title, artist, comment, copyright, date, finder (Finder's tags), favorite (on, off) and stars (0 to 5: the person's marks; set them when the person asks). Kept with each sound; library_command `write` puts them into the files. Undoes with library.undo. A class is the person's to correct: library_teach. A key on a row whose card is unsure of it is the person's to give (person_said).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1480,6 +1545,10 @@
                 "description": "DATE, as the person types it in INFO; empty: the measured value back",
                 "type": "string"
               },
+              "favorite": {
+                "description": "FAVORITE: on or off, the person's mark",
+                "type": "string"
+              },
               "finder": {
                 "description": "FINDER, as the person types it in INFO; empty: the measured value back",
                 "type": "string"
@@ -1496,6 +1565,14 @@
                 "description": "LOOP, as the person types it in INFO; empty: the measured value back",
                 "type": "string"
               },
+              "loop-end": {
+                "description": "LOOP END, as the person types it in INFO; empty: the measured value back",
+                "type": "string"
+              },
+              "loop-start": {
+                "description": "LOOP START, as the person types it in INFO; empty: the measured value back",
+                "type": "string"
+              },
               "low": {
                 "description": "LOW, as the person types it in INFO; empty: the measured value back",
                 "type": "string"
@@ -1506,6 +1583,10 @@
               },
               "root": {
                 "description": "ROOT, as the person types it in INFO; empty: the measured value back",
+                "type": "string"
+              },
+              "stars": {
+                "description": "STARS: 0 to 5 stars, 0 none, the person's mark",
                 "type": "string"
               },
               "tempo": {
@@ -1528,7 +1609,7 @@
             "type": "boolean"
           },
           "rows": {
-            "description": "the rows it acts on; leave out for the rows selected now",
+            "description": "the rows it acts on; leave out for the rows selected now. A row a filter hides is shown again: the filter is cleared",
             "items": {
               "description": "a row's name, path or #id",
               "type": "string"
@@ -1572,7 +1653,7 @@
             "type": "string"
           },
           "rows": {
-            "description": "the rows it acts on; leave out for the rows selected now",
+            "description": "the rows it acts on; leave out for the rows selected now. A row a filter hides is shown again: the filter is cleared",
             "items": {
               "description": "a row's name, path or #id",
               "type": "string"
@@ -1597,13 +1678,298 @@
     },
     {
       "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Append, prepend or mix in a file"
+      },
+      "description": "Another sound file into the open one, as Append File…, Prepend File… and Mix In File… do: append (after its end), prepend (before its start) or mix (over it from its start). One step in History, undone with edit.undo; the file named stays as it is.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what the file does to the open one",
+            "enum": [
+              "append",
+              "prepend",
+              "mix"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "the sound file; ~ is home",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "edit_with_file",
+      "title": "Append, prepend or mix in a file"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Locate an ingredient's source"
+      },
+      "description": "Re-link the armed ingredient whose source is missing to the file named, as Ingredient: Locate Source…: only the exact same audio re-links, and then every ingredient naming it sounds. Arm one first with ingredient.next in `ingredients`.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "description": "the file the armed ingredient's missing source is; ~ is home",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "ingredient_source",
+      "title": "Locate an ingredient's source"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Choose a slot's plug-in"
+      },
+      "description": "The open file's plug-in slots, as Process ▸ Slots ▸ Choose Plug-in…: list (the Audio Unit effects this device has), load (one into a slot, starting from the person's saved default for it; the slot comes back as it was if it will not load) or empty. What plays changes; chain.apply in `slots` writes it into the file.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "list",
+              "load",
+              "empty"
+            ],
+            "type": "string"
+          },
+          "plugin": {
+            "description": "load: the plug-in's name, its maker and name, or its code (type:subtype:maker)",
+            "type": "string"
+          },
+          "slot": {
+            "description": "load and empty: the slot, from 1 (default: the armed one)",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "slot_plugin",
+      "title": "Choose a slot's plug-in"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Route the channels"
+      },
+      "description": "Process ▸ Channels ▸ Channel Matrix… on the open file: list (the presets, the factory's and the person's from Settings ▸ Batch), apply (one by name, or the matrix suggested for the file's speakers). The file's speakers must be declared (File ▸ Downmix Files… sets them). One step in History, undone with edit.undo.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "list",
+              "apply"
+            ],
+            "type": "string"
+          },
+          "preset": {
+            "description": "apply: the preset's name (default: the one suggested for the file's speakers)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "channel_matrix",
+      "title": "Route the channels"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Export for an instrument"
+      },
+      "description": "File ▸ Export for Instrument…: the open file as a Teenage Engineering instrument takes it — a drum kit or a synth sample, its slices from the editor's chop, transients, the beat grid or the whole file — written where the agent says, and with send, sent to a connected OP-XY or OP-1 field. It waits for the person's Return in the Library only if they asked SoundEdit to wait; the reply says what was written.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "device": {
+            "description": "the instrument",
+            "enum": [
+              "OP-1",
+              "OP-1 field",
+              "OP-Z",
+              "OP-XY",
+              "EP"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "description": "where it is written; ~ is home: a kit .aif (OP-1, OP-1 field, OP-Z), a folder of slices (EP), a .preset folder (OP-XY)",
+            "type": "string"
+          },
+          "root_note": {
+            "description": "OP-XY synth: the MIDI note the sample sounds at (default 60, C4)",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "send": {
+            "description": "OP-XY or OP-1 field: also send it to the connected device over USB",
+            "type": "boolean"
+          },
+          "slices": {
+            "description": "where the slices come from (default: the editor's slices, or transients when the file has none)",
+            "enum": [
+              "editor",
+              "transients",
+              "beat_grid",
+              "whole"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "drum (default) or synth",
+            "enum": [
+              "drum",
+              "synth"
+            ],
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "device",
+          "path"
+        ],
+        "type": "object"
+      },
+      "name": "export_for_instrument",
+      "title": "Export for an instrument"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Sample an instrument by MIDI"
+      },
+      "description": "Sample Notes by MIDI: settings (Settings ▸ MIDI ▸ Sample Notes, and the MIDI destinations there are), set (any of them), start (each note played to the instrument and recorded from Record From, landing as one file in the Library's open folder, its notes a session make_multisample maps; waits for the person's Return unless they let the agent record without asking) and stop (what was played is kept).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "description": "set: its MIDI channel",
+            "maximum": 16,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "settings",
+              "set",
+              "start",
+              "stop"
+            ],
+            "type": "string"
+          },
+          "every": {
+            "description": "set: semitones between notes",
+            "maximum": 24,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "from": {
+            "description": "set: the lowest note (MIDI, 60 = C4)",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "hold": {
+            "description": "set: seconds each note is held",
+            "maximum": 30,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "instrument": {
+            "description": "set: the MIDI destination the notes go to, by name (settings lists them)",
+            "type": "string"
+          },
+          "release": {
+            "description": "set: seconds let ring after",
+            "maximum": 30,
+            "minimum": 0,
+            "type": "number"
+          },
+          "to": {
+            "description": "set: the highest note",
+            "maximum": 127,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "velocities": {
+            "description": "set: the velocities each note is played at, 1–127, spaced (\"127 64\")",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "sample_notes",
+      "title": "Sample an instrument by MIDI"
+    },
+    {
+      "annotations": {
         "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": false,
         "readOnlyHint": false,
         "title": "Save or export"
       },
-      "description": "Write the open file, as the person's File menu: save (Save Edit: the edit as a file of its own beside the source, which is left as it was; or into the source itself when the person set Save Edit writes to Over the original), save_as (to a path; its extension the container, the document's own rate, depth and channels), export_slices or export_marker_regions (a folder of files in the folder named), export_channels (a mono file for each lit channel, in a folder made in the folder named). Waits for the person's Return in the Library's band only if they asked SoundEdit to wait; the reply says where it went.",
+      "description": "Write the open file, as the person's File menu: save (Save Edit: the edit as a file of its own beside the source, which is left as it was; or into the source itself when the person set Save Edit writes to Over the original), save_as (to a path; its extension the container, the document's own rate, depth and channels), export_slices or export_marker_regions (a folder of files in the folder named), export_channels (a mono file for each lit channel, in a folder made in the folder named), bake (what plays — the slots, the voice — written to a path, as File ▸ Bake… writes it with the format, depth and loudness Settings ▸ Batch holds; the path's extension that format's). Waits for the person's Return in the Library's band only if they asked SoundEdit to wait; the reply says where it went. And close (the open file leaves and the next open one comes, as File ▸ Close File; the last open one is SoundEdit's to close, with app_quit), close_others (every open file but this one leaves the list).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1614,12 +1980,15 @@
               "save_as",
               "export_slices",
               "export_marker_regions",
-              "export_channels"
+              "export_channels",
+              "bake",
+              "close",
+              "close_others"
             ],
             "type": "string"
           },
           "path": {
-            "description": "save_as: the new file's path (.wav, .aif, .caf, .flac); the exports: the folder to make their folder in; ~ is home",
+            "description": "save_as: the new file's path (.wav, .aif, .caf, .flac); bake: the new file's path, its extension the format Settings ▸ Batch writes; the exports: the folder to make their folder in; ~ is home",
             "type": "string"
           },
           "wait_seconds": {
@@ -1636,6 +2005,244 @@
       },
       "name": "file",
       "title": "Save or export"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "The open file's History"
+      },
+      "description": "The open file's History, as the person's History menu: save_as_recipe (its steps as a recipe in Recipes, under the name given — a taken name gets \" 2\"; recipe_stage stages it by that name), forget (every save, version and edit SoundEdit keeps for the file discarded, the audio file untouched: it cannot be undone, so it always waits for the person's Return in the Library's band, and is refused without the windows).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do with the open file's History",
+            "enum": [
+              "save_as_recipe",
+              "forget"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "save_as_recipe: the recipe's name (default: the file's name and \"recipe\")",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "file_history",
+      "title": "The open file's History"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Run a batch"
+      },
+      "description": "The File menu's batches, with the person's saved Settings ▸ Batch: convert_folder (Batch Convert Folder…: every sound file in the folder, and in its subfolders while Include subfolders is on, through the saved format, rate, depth, loudness and channel routing, into a Converted folder inside it that mirrors them) or downmix (Downmix Files…: WAV or BWF files, or folders of them, through a Channel Matrix preset into the destination). The sources are never touched. It waits for the person's Return in the Library only if they asked SoundEdit to wait; the reply is the run's report. settings reads and sets what the batch uses.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "which batch",
+            "enum": [
+              "convert_folder",
+              "downmix"
+            ],
+            "type": "string"
+          },
+          "destination": {
+            "description": "downmix: the folder the downmixes are written in",
+            "type": "string"
+          },
+          "files": {
+            "description": "downmix: the files; a folder gives its WAV and BWF files (its subfolders' too while Include subfolders is on), its folders kept below the destination",
+            "items": {
+              "description": "a WAV or BWF file's path, or a folder's",
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "type": "array"
+          },
+          "folder": {
+            "description": "convert_folder: the folder of sound files (its subfolders too while Include subfolders is on); ~ is home",
+            "type": "string"
+          },
+          "preset": {
+            "description": "downmix: a Channel Matrix preset by name (default: the one the first file suggests)",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "batch",
+      "title": "Run a batch"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Read and set Settings"
+      },
+      "description": "SoundEdit's Settings: read (every setting, its value and where it is in the window) or set (one that decides what SoundEdit writes or records: Save Edit, dither, normalize's loudness, Settings ▸ Batch and its channel routing, recording). The person's view, keys, devices and Settings ▸ Agent are read only.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "read",
+              "set"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "read: one setting, or every setting whose name or place has these words (default: all); set: the setting, by the name read gives",
+            "type": "string"
+          },
+          "value": {
+            "description": "set: the value, in the words read says it takes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "settings",
+      "title": "Read and set Settings"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Record"
+      },
+      "description": "The Record menu: status; sources and source (Record From: the inputs, What's Playing, an app, SoundEdit); start (as Record: into the open file at the selection or the playhead, or with new_file a new take in SoundEdit/Recordings; what SoundEdit plays is always a new file); stop (says where the take landed and how long); mark (a moment while recording); use_signal_input (a silent take started again from the input that has a signal); listen. Start and Listen on wait for the person's Return unless they let the agent record without asking. settings sets pre-roll, first sound and normalize.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "status",
+              "sources",
+              "source",
+              "start",
+              "stop",
+              "mark",
+              "use_signal_input",
+              "listen"
+            ],
+            "type": "string"
+          },
+          "new_file": {
+            "description": "start: into a new file (Record Into New File), not the open one",
+            "type": "boolean"
+          },
+          "on": {
+            "description": "listen: on or off",
+            "type": "boolean"
+          },
+          "source": {
+            "description": "source: what Record records from, by the name sources gives",
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "record",
+      "title": "Record"
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false,
+        "title": "Pull from and send to instruments"
+      },
+      "description": "File ▸ Instruments: devices (what is connected); rows (what a trip's picker offers: the EP's pads and sounds, slots, groups; the OP-1 field's patches; the OP-XY's presets); run (the trip, its picker answered by row): ep_pull, ep_pull_group, ep_send, ep_send_slices, ep_send_kit_back, op1_pull_patch, opxy_pull_preset. A pull opens what it pulled; a send writes on the device (a Replace row replaces that sound for good), so it waits for the person's Return only if they asked SoundEdit to wait. Sending an export to an OP-XY or OP-1 field is export_for_instrument's send.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "command": {
+            "description": "what to do",
+            "enum": [
+              "devices",
+              "rows",
+              "run"
+            ],
+            "type": "string"
+          },
+          "row": {
+            "description": "run: the picker's row, whole or a word only it has (rows lists them); ep_send_kit_back has no picker",
+            "type": "string"
+          },
+          "verb": {
+            "description": "rows and run: the trip",
+            "enum": [
+              "ep_pull",
+              "ep_pull_group",
+              "ep_send",
+              "ep_send_kit_back",
+              "ep_send_slices",
+              "op1_pull_patch",
+              "opxy_pull_preset"
+            ],
+            "type": "string"
+          },
+          "wait_seconds": {
+            "description": "seconds to wait for the person's Return (default 120)",
+            "maximum": 600,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "name": "instrument",
+      "title": "Pull from and send to instruments"
     },
     {
       "annotations": {
