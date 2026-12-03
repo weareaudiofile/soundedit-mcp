@@ -4,9 +4,9 @@
 
 Let the agent you already use work in [SoundEdit](https://audiofile.engineering/soundedit), an audio editor and sample manager for Mac, while you watch and listen. Your agent decides what to keep, what to call it and where it goes; SoundEdit does the listening and the work.
 
-On the open file, the agent selects a range, then edits, processes, slices or marks it with the same commands your keys and menus run. Every edit lands in the file's History as yours would, so ⌘Z takes it back.
+On the open file, the agent selects a range, then edits, processes, slices or marks it, routes its channels or loads a plug-in into a slot, with the same commands your keys and menus run. Every edit lands in the file's History as yours would, so ⌘Z takes it back.
 
-With SoundEdit Pro it also does what you do in the Library and the File menu: it opens folders and reads what SoundEdit measures about each sound (what it is, its tempo, note, key and loudness), finds sounds by what you describe or by how they sound, names, tags and files them, writes their tempo and root note into them, runs recipes, makes kits and multisamples for your sampler, fits files to a device, saves and exports.
+With SoundEdit Pro it also does what you do in the Library and the File and Record menus: it opens folders and reads what SoundEdit measures about each sound (what it is, its tempo, note, key and loudness), finds sounds by what you describe or by how they sound, names, tags and files them, writes their tempo and root note into them, runs recipes, converts and downmixes in batches, records, samples an instrument note by note over MIDI, makes kits and multisamples for your sampler, pulls from and sends to an EP, OP-1 or OP-XY, fits files to a device, saves and exports.
 
 The server is part of SoundEdit itself. This repository holds what an AI app needs to reach it: a Claude Desktop extension, a Claude Code plugin, and the setup for other MCP apps.
 
@@ -19,8 +19,9 @@ The server is part of SoundEdit itself. This repository holds what an AI app nee
 ## Writing files
 
 - Every call shows in SoundEdit's status band and lands in History.
-- Anything that writes a file (a kit, a multisample, a fit to a device, a recipe run, a rename, a copy, a move, the Trash, Write Into Files or a save) goes ahead and shows in the band. Turn on Settings ▸ Agent ▸ **Wait for Return before the agent writes a file**, and each one waits there for your Return.
+- Anything that writes a file (a kit, a multisample, a fit to a device, a recipe run, a batch, an export, a rename, a copy, a move, the Trash, Write Into Files or a save) goes ahead and shows in the band. Turn on Settings ▸ Agent ▸ **Wait for Return before the agent writes a file**, and each one waits there for your Return.
 - With no window up, no one can press Return, so the agent's writes are refused unless you turn on **Let the agent write without asking**. That answer is kept for the token it was given under; a new token turns it off.
+- A recording waits for your Return unless you turn on **Let the agent record without asking**. Forgetting a file's History always waits for it.
 - Your AI app may also ask you before it runs a tool, as Claude Code and Claude Desktop do.
 
 ## Set it up
@@ -96,22 +97,35 @@ With SoundEdit Pro:
 - "Split this recording of hits into takes and make an OP-XY kit."
 - "Fit these files to my M8."
 - "Run Clean one-shots on this folder."
+- "Convert this folder to 48 kHz, 24-bit."
+- "Record a new take from my interface."
 
 ## Tools
 
 | Tool | What it does | Writes files |
 |---|---|---|
 | `get_state` | The open file: name, length, rate, channels, selection, markers, slices and History | no |
-| `set_selection` | Select a range, in seconds or exact frames | no |
+| `set_selection` | Select a range, in seconds or exact frames, and a band of frequencies if you want one | no |
 | one tool per command family: `edit`, `channels`, `process`, `tempo`, `knobs`, `playback`, `view`, `markers`, `slices`, `history`, `ingredients`, `slots`, `eq` | That family's commands on the open file, by id, with a value where one is taken. Each edit lands in History. | no |
-| `file` (Pro) | Save the edit as a file of its own, save as, or export slices, marker regions or channels | yes |
+| `channel_matrix` | Route the open file's channels with a Channel Matrix preset, the factory's or yours | no |
+| `slot_plugin` | List this Mac's Audio Unit effects, load one into a plug-in slot, or empty the slot | no |
+| `edit_with_file` (Pro) | Append, prepend or mix in another sound file, one step in History | no |
+| `ingredient_source` (Pro) | Point an ingredient whose source is missing at the file with the same audio | no |
+| `file` (Pro) | Save the edit as a file of its own, save as, export slices, marker regions or channels, or bake what plays | yes |
+| `file_history` (Pro) | Save the open file's History as a recipe, or forget it (that always waits for your Return) | yes |
+| `export_for_instrument` (Pro) | Export the open file as a drum kit or synth sample for a Teenage Engineering instrument, and send it to an OP-XY or OP-1 field | yes |
+| `record` (Pro) | The Record menu: choose what to record from, record into the open file or a new take, mark moments, stop | yes |
+| `sample_notes` (Pro) | Play notes to an instrument over MIDI and record each one, ready for a multisample | yes |
+| `instrument` (Pro) | Pull sounds from an EP, OP-1 field or OP-XY, and send sounds, slices or a kit to an EP | yes |
+| `batch` (Pro) | Convert a folder of sounds with your Settings ▸ Batch, or downmix files or folders through a Channel Matrix preset. The sources stay as they were | yes |
+| `settings` (Pro) | Read SoundEdit's Settings, and set the ones that decide what it writes or records | no |
 | `file_facts` (Pro) | Measure files named by path and read each one's card | no |
 | `library_open` (Pro) | Open folders in the Library, or a file in the editor | no |
 | `library_query` (Pro) | Filter the Library by its own words or plain words, or by how a file sounds, and read each sound's card | no |
 | `library_select` (Pro) | Select rows, as your clicks would | no |
 | `library` (Pro) | The Library window's verbs: split a session, keep takes, stage clean one-shots, mix or append, hide copies, tempo ×2 or ÷2, undo | no |
 | `library_set_info` (Pro) | Set INFO (tempo, key, root, loop, tags and more), kept with each sound | no |
-| `library_command` (Pro) | Run the words you'd type in the Library's field: rename files, write INFO into them | yes |
+| `library_command` (Pro) | Run the words you'd type in the Library's field: rename files (by what they are, or to the agent's names), write INFO into them, keep Groups | yes |
 | `library_files` (Pro) | Copy or move files into a folder, Copy as Heard, or move them to the Trash (never a hard delete) | yes |
 | `library_split` (Pro) | Split a recording of many hits into named groups and takes | no |
 | `library_teach` (Pro) | Teach the Library a class correction you made | its lessons only |
