@@ -3,7 +3,7 @@
   "name": "engineering.audiofile/soundedit",
   "title": "SoundEdit",
   "description": "Edit audio and work through sample folders in SoundEdit for Mac while you watch and listen.",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "websiteUrl": "https://audiofile.engineering/soundedit",
   "repository": {
     "url": "https://github.com/weareaudiofile/soundedit-mcp",
@@ -11,14 +11,14 @@
   },
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.4.0/assets/soundedit-icon-1024.png",
+      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.4.1/assets/soundedit-icon-1024.png",
       "mimeType": "image/png",
       "sizes": [
         "1024x1024"
       ]
     },
     {
-      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.4.0/assets/soundedit-icon-512.png",
+      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.4.1/assets/soundedit-icon-512.png",
       "mimeType": "image/png",
       "sizes": [
         "512x512"
@@ -28,8 +28,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/weareaudiofile/soundedit-mcp/releases/download/v1.4.0/SoundEdit.mcpb",
-      "fileSha256": "d3f89fc9c48b9c745269d48325ea9144ad1e2cb8651cdf5c48dae805a7e0fd77",
+      "identifier": "https://github.com/weareaudiofile/soundedit-mcp/releases/download/v1.4.1/SoundEdit.mcpb",
+      "fileSha256": "bd0adf3defdae16ad2953c30daa13649bab310e4e9cbd4b730f1e467e6e57ff7",
       "transport": {
         "type": "stdio"
       }

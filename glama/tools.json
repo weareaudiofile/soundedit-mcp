@@ -1,8 +1,8 @@
 {
-  "_about": "SoundEdit's tool definitions, as SoundEdit 1.4.0's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
+  "_about": "SoundEdit's tool definitions, as SoundEdit 1.4.1's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
   "server": {
     "name": "SoundEdit",
-    "version": "1.4.0"
+    "version": "1.4.1"
   },
   "instructions": "SoundEdit is a sample editor the person is watching and listening to while you work; it also runs headless, with no window. Times are in seconds unless an argument names another unit. Every position read back also gives its frame at the document's sample rate, named with it: frames are zero-based, one frame across all channels, and a range's end is exclusive (a..<b holds frames a through b − 1). For an exact selection use start_frame/end_frame; a reply gives what changed in frames. Every edit lands in the file's History and can be undone (edit · edit.undo); nothing is written over the person's file. Read the state first; select a range before a range edit. The Library tools (library_*, recipe_*, deliver_*) work on a folder of sounds: open it, query it with the Library's filter words, stage a recipe and preview a row before anything is made; override a row that is wrong; then run it. A card's \"unsure\" marks a guess SoundEdit could not confirm by ear: keep it out of names, tags and INFO, tell the person which sounds it could not identify, and give their answer to library_teach. A tool that writes files goes ahead and shows in SoundEdit's band, or waits for the person's Return there if they asked SoundEdit to wait. Headless calls require prior folder access and write permission; they refuse instead of opening a panel.",
   "tools": [
@@ -982,7 +982,7 @@
           "steps": {
             "description": "the recipe's steps, in the recipe file's words, instead of a name",
             "items": {
-              "description": "{\"do\": a command id (edit, process … tools), \"where\": \"whole\" | {\"head\": \"silence\"} | {\"tail\": 0.05} | {\"slice\": 3} | \"loop\" | \"peak\" | \"first transient\", \"value\": a number or a fact token}"
+              "description": "{\"do\": a command id (edit, process … tools), \"where\": \"whole\" | {\"head\": \"silence\"} | {\"tail\": 0.05} | {\"slice\": 3} | \"loop\" | \"peak\" | \"first transient\", \"value\": a number or a fact token}; dsp.channelMatrix on \"whole\" with \"matrix\": {\"name\", \"inputs\", \"outputs\", \"sends\": [{\"input\", \"output\", \"dB\"}], \"requiresStamp\": a BWF start asked}, a channel a speaker (L R C LFE …), a number (\"#3\") or a recorder's track name (\"@Boom\")"
             },
             "maxItems": 64,
             "type": "array"
@@ -1784,7 +1784,7 @@
         "readOnlyHint": false,
         "title": "Route the channels"
       },
-      "description": "Process ▸ Channels ▸ Channel Matrix… on the open file: list (the presets, the factory's and the person's from Settings ▸ Batch), apply (one by name, or the matrix suggested for the file's speakers). The file's speakers must be declared (File ▸ Downmix Files… sets them). One step in History, undone with edit.undo.",
+      "description": "Process ▸ Channels ▸ Channel Matrix… on the open file: list (the presets, the factory's and the person's from Settings ▸ Batch), apply (one by name, a routing given whole, or the matrix suggested for the file's channels). A file that declares no speakers is routed by its channels' numbers or its recorder's track names. One step in History, undone with edit.undo.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1797,8 +1797,11 @@
             "type": "string"
           },
           "preset": {
-            "description": "apply: the preset's name (default: the one suggested for the file's speakers)",
+            "description": "apply: the preset's name (default: the one suggested for the file's channels)",
             "type": "string"
+          },
+          "routing": {
+            "description": "apply: a matrix given whole instead of a preset, as a recipe's matrix step writes it: {\"inputs\", \"outputs\", \"sends\": [{\"input\", \"output\", \"dB\"}], \"name\" optional}; a channel a speaker (L R C LFE …), a number (\"#3\") or a recorder's track name (\"@Boom\")"
           }
         },
         "required": [
@@ -1969,7 +1972,7 @@
         "readOnlyHint": false,
         "title": "Save or export"
       },
-      "description": "Write the open file, as the person's File menu: save (Save Edit: the edit as a file of its own beside the source, which is left as it was; or into the source itself when the person set Save Edit writes to Over the original), save_as (to a path; its extension the container, the document's own rate, depth and channels), export_slices or export_marker_regions (a folder of files in the folder named), export_channels (a mono file for each lit channel, in a folder made in the folder named), bake (what plays — the slots, the voice — written to a path, as File ▸ Bake… writes it with the format, depth and loudness Settings ▸ Batch holds; the path's extension that format's). Waits for the person's Return in the Library's band only if they asked SoundEdit to wait; the reply says where it went. And close (the open file leaves and the next open one comes, as File ▸ Close File; the last open one is SoundEdit's to close, with app_quit), close_others (every open file but this one leaves the list).",
+      "description": "Write the open file, as the person's File menu: save (Save Edit: the edit as a file of its own beside the source, which is left as it was; or into the source itself when the person set Save Edit writes to Over the original), save_as (to a path; its extension the container, the document's own rate, depth and channels), export_slices or export_marker_regions (a folder of files in the folder named), export_channels (a mono file for each lit channel, in a folder made in the folder named), export_channels_as_one (the lit channels — by number, or by the names a recorder gave its tracks — as one file in the folder named), bake (what plays — the slots, the voice — written to a path, as File ▸ Bake… writes it with the format, depth and loudness Settings ▸ Batch holds; the path's extension that format's). Waits for the person's Return in the Library's band only if they asked SoundEdit to wait; the reply says where it went. And close (the open file leaves and the next open one comes, as File ▸ Close File; the last open one is SoundEdit's to close, with app_quit), close_others (every open file but this one leaves the list).",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1981,6 +1984,7 @@
               "export_slices",
               "export_marker_regions",
               "export_channels",
+              "export_channels_as_one",
               "bake",
               "close",
               "close_others"
@@ -2053,7 +2057,7 @@
         "readOnlyHint": false,
         "title": "Run a batch"
       },
-      "description": "The File menu's batches, with the person's saved Settings ▸ Batch: convert_folder (Batch Convert Folder…: every sound file in the folder, and in its subfolders while Include subfolders is on, through the saved format, rate, depth, loudness and channel routing, into a Converted folder inside it that mirrors them) or downmix (Downmix Files…: WAV or BWF files, or folders of them, through a Channel Matrix preset into the destination). The sources are never touched. It waits for the person's Return in the Library only if they asked SoundEdit to wait; the reply is the run's report. settings reads and sets what the batch uses.",
+      "description": "The File menu's batches, with the person's saved Settings ▸ Batch: convert_folder (Batch Convert…: the sound files or folders chosen, a folder's subfolders too while Include subfolders is on, through the saved format, rate, depth, loudness and channel routing, into a Converted folder inside the folder chosen that mirrors them, or into destination) or downmix (Downmix Files…: the same, through a Channel Matrix preset for this run). A run's routing may route a WAV's channels by number or its recorder's track names. The sources are never touched. It waits for the person's Return in the Library only if they asked SoundEdit to wait; the reply is the run's report. settings reads and sets what the batch uses.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2066,25 +2070,28 @@
             "type": "string"
           },
           "destination": {
-            "description": "downmix: the folder the downmixes are written in",
+            "description": "the folder the copies go in (default: a Converted folder inside the folder chosen)",
             "type": "string"
           },
           "files": {
-            "description": "downmix: the files; a folder gives its WAV and BWF files (its subfolders' too while Include subfolders is on), its folders kept below the destination",
+            "description": "the files or folders to convert (downmix: WAV or BWF); a folder gives its sounds, its subfolders' too while Include subfolders is on, its folders kept below the destination",
             "items": {
-              "description": "a WAV or BWF file's path, or a folder's",
+              "description": "a sound file's path, or a folder's",
               "type": "string"
             },
             "maxItems": 10000,
             "type": "array"
           },
           "folder": {
-            "description": "convert_folder: the folder of sound files (its subfolders too while Include subfolders is on); ~ is home",
+            "description": "convert_folder: a folder of sound files (its subfolders too while Include subfolders is on); ~ is home",
             "type": "string"
           },
           "preset": {
-            "description": "downmix: a Channel Matrix preset by name (default: the one the first file suggests)",
+            "description": "a Channel Matrix preset by name for this run, or keep for none (default: convert_folder the saved routing; downmix the one the first file suggests)",
             "type": "string"
+          },
+          "routing": {
+            "description": "a Channel Matrix for this run instead of a preset, as a recipe's matrix step writes it: {\"inputs\", \"outputs\", \"sends\": [{\"input\", \"output\", \"dB\"}], \"name\" and \"requiresStamp\" (a BWF start) optional}. A channel is a speaker (L R C LFE Ls Rs …), a channel by its number (\"#3\": any WAV's) or a track by its recorder's name (\"@Boom\"); outputs are speakers or numbers"
           },
           "wait_seconds": {
             "description": "seconds to wait for the person's Return (default 120)",
