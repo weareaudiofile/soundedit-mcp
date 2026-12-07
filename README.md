@@ -111,13 +111,13 @@ With SoundEdit Pro:
 | `slot_plugin` | List this Mac's Audio Unit effects, load one into a plug-in slot, or empty the slot | no |
 | `edit_with_file` (Pro) | Append, prepend or mix in another sound file, one step in History | no |
 | `ingredient_source` (Pro) | Point an ingredient whose source is missing at the file with the same audio | no |
-| `file` (Pro) | Save the edit as a file of its own, save as, export slices, marker regions or channels, or bake what plays | yes |
+| `file` (Pro) | Save the edit as a file of its own, save as, export slices, marker regions or channels (each its own file, or the ones you pick as one file), bake what plays, or close files | yes |
 | `file_history` (Pro) | Save the open file's History as a recipe, or forget it (that always waits for your Return) | yes |
 | `export_for_instrument` (Pro) | Export the open file as a drum kit or synth sample for a Teenage Engineering instrument, and send it to an OP-XY or OP-1 field | yes |
 | `record` (Pro) | The Record menu: choose what to record from, record into the open file or a new take, mark moments, stop | yes |
 | `sample_notes` (Pro) | Play notes to an instrument over MIDI and record each one, ready for a multisample | yes |
 | `instrument` (Pro) | Pull sounds from an EP, OP-1 field or OP-XY, and send sounds, slices or a kit to an EP | yes |
-| `batch` (Pro) | Convert a folder of sounds with your Settings ▸ Batch, or downmix files or folders through a Channel Matrix preset. The sources stay as they were | yes |
+| `batch` (Pro) | Convert sound files or folders with your Settings ▸ Batch, into a Converted folder that mirrors them, or downmix them through a Channel Matrix preset. The sources stay as they were | yes |
 | `settings` (Pro) | Read SoundEdit's Settings, and set the ones that decide what it writes or records | no |
 | `file_facts` (Pro) | Measure files named by path and read each one's card | no |
 | `library_open` (Pro) | Open folders in the Library, or a file in the editor | no |
