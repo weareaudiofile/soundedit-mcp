@@ -10,7 +10,7 @@ no one's token inside). It then runs this script in a fresh clone of this reposi
     python3 tools/publish_listing.py --export DIR --publish    # and publish it
 
 When the tools, the instructions, the bridge script, the extension's manifest or the icon differ from what this
-repository last published, --publish:
+repository last published, or server.json's title, description or website from what the registry shows, --publish:
 
   1. writes glama/tools.json, the bridge's copies, the icons, the README's tools table, the plugin's version and
      server.json, and commits them;
@@ -199,6 +199,14 @@ def tool_changes(listing, published):
     if listing["server"]["name"] != published["server"]["name"]:
         found.append("the server's name")
     return found
+
+
+def wording_changes(server, entry):
+    """What server.json says of the app in other words than the registry's entry for the version it lists."""
+    if entry is None:
+        return []
+    words = {"title": "title", "description": "description", "websiteUrl": "website"}
+    return ["the registry's " + word for field, word in words.items() if server.get(field) != entry.get(field)]
 
 
 # MARK: - The repository's files
@@ -483,9 +491,16 @@ def run(arguments):
     changes += made.differences(published) if published else ["no published extension to compare (HTTP %d)" % status]
 
     name = config["registry"]["name"]
+    entry = registry_entry(name, published_version)
+    words = wording_changes(server, entry)
+    if words and not changes and version_key(version) <= version_key(published_version):
+        say("%s's listing is current, but for %s. A registry version can't be changed, so that goes out with the "
+            "first %s version after %s." % (app, " and ".join(words), app, published_version))
+        return
+    changes += words
     if not changes:
         say("%s's listing is current: %s %s serves what %s %s lists." % (app, app, version, app, published_version))
-        if registry_entry(name, published_version):
+        if entry:
             return
         say("The registry doesn't list %s %s yet." % (name, published_version))
         if arguments.publish:
