@@ -2,7 +2,7 @@
 
 <img src="assets/soundedit-icon-512.png" width="96" height="96" alt="SoundEdit">
 
-Let the agent you already use work in [SoundEdit](https://audiofile.engineering/soundedit), an audio editor and sample manager for Mac, while you watch and listen. Your agent decides what to keep, what to call it and where it goes; SoundEdit does the listening and the work.
+An MCP server for audio editing and sample libraries on a Mac: Claude, Codex or any other MCP app can work in [SoundEdit](https://audiofile.engineering/soundedit), an audio editor, sampler and sample manager, on your WAV, AIFF, FLAC, MP3 and other sound files while you watch and listen. Your agent decides what to keep, what to call it and where it goes; SoundEdit does the listening and the work.
 
 On the open file, the agent selects a range, then edits, processes, slices or marks it, routes its channels or loads a plug-in into a slot, with the same commands your keys and menus run. Every edit lands in the file's History as yours would, so ⌘Z takes it back.
 
