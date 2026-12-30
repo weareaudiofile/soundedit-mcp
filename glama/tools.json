@@ -1,8 +1,8 @@
 {
-  "_about": "SoundEdit's tool definitions, as SoundEdit 1.5.0's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
+  "_about": "SoundEdit's tool definitions, as SoundEdit 1.5.2's own MCP server lists them. Read only by glama/stand-in.js for Glama's build check.",
   "server": {
     "name": "SoundEdit",
-    "version": "1.5.0"
+    "version": "1.5.2"
   },
   "instructions": "SoundEdit is a sample editor the person is watching and listening to while you work; it also runs headless, with no window. Times are in seconds unless an argument names another unit. Every position read back also gives its frame at the document's sample rate, named with it: frames are zero-based, one frame across all channels, and a range's end is exclusive (a..<b holds frames a through b − 1). For an exact selection use start_frame/end_frame; a reply gives what changed in frames. Every edit lands in the file's History and can be undone (edit · edit.undo); nothing is written over the person's file. Read the state first; select a range before a range edit. The Library tools (library_*, recipe_*, deliver_*) work on a folder of sounds: open it, query it with the Library's filter words, stage a recipe and preview a row before anything is made; override a row that is wrong; then run it. A card's \"unsure\" marks a guess SoundEdit could not confirm by ear: keep it out of names, tags and INFO, tell the person which sounds it could not identify, and give their answer to library_teach. A tool that writes files goes ahead and shows in SoundEdit's band, or waits for the person's Return there if they asked SoundEdit to wait. Headless calls require prior folder access and write permission; they refuse instead of opening a panel.",
   "tools": [
@@ -1764,28 +1764,48 @@
         "readOnlyHint": false,
         "title": "Choose a slot's plug-in"
       },
-      "description": "The open file's plug-in slots, as Process ▸ Slots ▸ Choose Plug-in…: list (the Audio Unit effects this device has), load (one into a slot, starting from the person's saved default for it; the slot comes back as it was if it will not load) or empty. What plays changes; chain.apply in `slots` writes it into the file.",
+      "description": "The open file's plug-in slots, as Process ▸ Slots ▸ Choose Plug-in…: list (the Audio Unit effects this device has), load (one into a slot, starting from the person's saved default for it; the slot comes back as it was if it will not load) or empty. And what the slot's plug-in tells a host: presets (its list) and preset (one by name, as picked in its window), parameters (each with its value, range, unit and named values) and set (one by name, as its control moved: a step in History that edit.undo takes back). A plug-in that keeps its presets in its own browser lists few or none; its parameters still set it. What plays changes; chain.apply in `slots` writes it into the file.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
+          "choice": {
+            "description": "set: one of the parameter's named values, or on / off for a switch",
+            "type": "string"
+          },
           "command": {
             "description": "what to do",
             "enum": [
               "list",
               "load",
-              "empty"
+              "empty",
+              "presets",
+              "preset",
+              "parameters",
+              "set"
             ],
+            "type": "string"
+          },
+          "parameter": {
+            "description": "set: the parameter's name, key path or address, as parameters lists it; parameters: only those whose name holds these words",
             "type": "string"
           },
           "plugin": {
             "description": "load: the plug-in's name, its maker and name, or its code (type:subtype:maker)",
             "type": "string"
           },
+          "preset": {
+            "description": "preset: the preset's name, as presets lists it",
+            "type": "string"
+          },
           "slot": {
-            "description": "load and empty: the slot, from 1 (default: the armed one)",
+            "description": "the slot, from 1 (default: the armed one)",
             "maximum": 16,
             "minimum": 1,
             "type": "integer"
+          },
+          "value": {
+            "description": "set: the value, in the parameter's own unit and range",
+            "type": "number"
           }
         },
         "required": [

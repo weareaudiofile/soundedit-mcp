@@ -3,7 +3,7 @@
   "name": "engineering.audiofile/soundedit",
   "title": "SoundEdit",
   "description": "Edit audio and sort sample libraries on a Mac: trim, normalize, convert, find sounds, make kits.",
-  "version": "1.5.0",
+  "version": "1.5.2",
   "websiteUrl": "https://audiofile.engineering/soundedit",
   "repository": {
     "url": "https://github.com/weareaudiofile/soundedit-mcp",
@@ -11,14 +11,14 @@
   },
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.5.0/assets/soundedit-icon-1024.png",
+      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.5.2/assets/soundedit-icon-1024.png",
       "mimeType": "image/png",
       "sizes": [
         "1024x1024"
       ]
     },
     {
-      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.5.0/assets/soundedit-icon-512.png",
+      "src": "https://raw.githubusercontent.com/weareaudiofile/soundedit-mcp/v1.5.2/assets/soundedit-icon-512.png",
       "mimeType": "image/png",
       "sizes": [
         "512x512"
@@ -28,8 +28,8 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/weareaudiofile/soundedit-mcp/releases/download/v1.5.0/SoundEdit.mcpb",
-      "fileSha256": "3e102b40bd474fc12aa0f100f51874520e1a75c493e7f2e37967fe26c3f2940a",
+      "identifier": "https://github.com/weareaudiofile/soundedit-mcp/releases/download/v1.5.2/SoundEdit.mcpb",
+      "fileSha256": "2f3f2f1a3f731a4377a2ae56bd8d41f5ac0d58a678b40e57cb545319a3a5174c",
       "transport": {
         "type": "stdio"
       }
